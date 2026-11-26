@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MY STOCK">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>MY STOCK | 日用品在庫管理</title>
+<style>
+:root{--bg:#f5f6f4;--card:#fff;--ink:#20251f;--muted:#727970;--line:#e6e9e4;--green:#287a55;--greenbg:#e8f3ec;--red:#b83b35;--redbg:#fbecea;--amber:#95651c;--amberbg:#fff3dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{padding:18px 18px 12px;max-width:760px;margin:auto}header small{color:var(--muted);letter-spacing:.12em;font-weight:700}h1{font-size:25px;margin:5px 0 2px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:0 14px 24px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 16px}.stat,.panel,.item{background:var(--card);border:1px solid var(--line);border-radius:16px}.stat{padding:13px 12px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:25px;display:block;margin-top:4px}.section-title{display:flex;justify-content:space-between;align-items:center;margin:19px 2px 10px;font-weight:750}.muted{color:var(--muted);font-size:12px}.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.cat{border:1px solid var(--line);border-radius:14px;background:white;padding:13px;text-align:left;color:var(--ink);font:inherit}.cat.active{border:2px solid var(--green);padding:12px;background:var(--greenbg)}.cat b{display:block;font-size:14px}.cat span{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;overflow:auto;padding:2px 0 8px}.chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;font-size:12px}.chip.active{background:var(--ink);color:white;border-color:var(--ink)}
+.items{display:grid;gap:9px}.item{padding:13px}.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.itemname{font-weight:750}.sub{font-size:11px;color:var(--muted);margin-top:3px}.pill{font-size:10px;border-radius:99px;padding:5px 8px;white-space:nowrap;background:var(--greenbg);color:var(--green)}.pill.low{background:var(--amberbg);color:var(--amber)}.pill.zero{background:var(--redbg);color:var(--red)}
+.itembottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}.qty{font-size:12px;color:var(--muted)}.qty strong{font-size:19px;color:var(--ink)}.controls{display:flex;gap:7px}.round{width:36px;height:36px;border:1px solid var(--line);background:#fff;border-radius:11px;font-size:20px;color:var(--ink)}button{cursor:pointer}
+.primary,.secondary,.dangerbtn{border:0;border-radius:12px;padding:12px 15px;font-weight:700;font-size:14px}.primary{background:var(--green);color:white}.secondary{background:#edf0ec;color:var(--ink)}.dangerbtn{background:var(--redbg);color:var(--red)}.full{width:100%}
+.panel{padding:14px;margin-top:12px}.shoppingrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.shoppingrow:last-child{border:0}.shoppingrow label{flex:1;font-size:14px}.shoppingrow small{display:block;color:var(--muted);font-size:11px}.shoppingrow input{width:19px;height:19px;accent-color:var(--green)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}nav .navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:5px}nav button{border:0;background:transparent;color:var(--muted);padding:7px 2px;border-radius:10px;font-size:11px}nav button.active{color:var(--green);background:var(--greenbg);font-weight:750}nav i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+.view{display:none}.view.active{display:block}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:12px;color:var(--muted)}input,select{font:inherit}input[type=text],input[type=number],input[type=date],select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;color:var(--ink);font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}.note{font-size:11px;color:var(--muted);line-height:1.6}.hidden{display:none!important}
+@media(min-width:600px){.categories{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><small>HOUSEHOLD STOCK MANAGER</small><h1>MY STOCK</h1><p>日用品を、必要な分だけ。</p></header>
+<main>
+<section id="home" class="view active">
+ <div class="stats">
+  <div class="stat"><span>管理品目</span><strong id="total">0</strong></div>
+  <div class="stat"><span>補充が必要</span><strong id="shortage" style="color:var(--red)">0</strong></div>
+  <div class="stat"><span>在庫充足率</span><strong id="rate">0%</strong></div>
+ </div>
+ <div class="section-title">カテゴリー <span class="muted">タップして絞り込み</span></div>
+ <div class="categories" id="categories"></div>
+ <div class="section-title">買い物リスト <span class="muted" id="buyCount"></span></div>
+ <div class="panel" id="homeShopping"></div>
+ <button class="secondary full" style="margin-top:10px" onclick="showView('list')">在庫一覧を見る</button>
+</section>
+<section id="list" class="view">
+ <div class="section-title">在庫一覧 <button class="primary" onclick="openAdd()">＋ 商品追加</button></div>
+ <div class="toolbar" id="filters"></div>
+ <div class="items" id="items"></div>
+</section>
+<section id="shopping" class="view">
+ <div class="section-title">買い物リスト <button class="secondary" onclick="copyShopping()">リストをコピー</button></div>
+ <p class="muted">最低在庫数以下の商品が自動で表示されます。</p>
+ <div class="panel" id="shoppingList"></div>
+</section>
+<section id="settings" class="view">
+ <div class="section-title">設定・データ管理</div>
+ <div class="panel">
+  <b>バックアップ</b><p class="note">在庫データをJSONファイルとして保存します。機種変更やブラウザデータ削除の前にバックアップしてください。</p>
+  <button class="primary full" onclick="backup()">バックアップを書き出す</button>
+ </div>
+ <div class="panel">
+  <b>データの復元</b><p class="note">以前に書き出したMY STOCKのJSONファイルを読み込みます。現在のデータは上書きされます。</p>
+  <input id="restoreFile" type="file" accept=".json,application/json">
+  <button class="secondary full" style="margin-top:9px" onclick="restore()">バックアップから復元</button>
+ </div>
+ <div class="panel">
+  <b>商品データ</b><p class="note">初期サンプルに戻すと、現在の登録・在庫データは失われます。</p>
+  <button class="dangerbtn full" onclick="resetData()">初期サンプルに戻す</button>
+ </div>
+ <p class="note" style="padding:8px">データはこのブラウザ内に保存され、GitHubには送信されません。ブラウザのデータ消去や端末故障に備え、定期的にバックアップしてください。</p>
+</section>
+</main>
+<nav><div class="navinner">
+<button class="active" data-view="home" onclick="showView('home')"><i>⌂</i>ホーム</button>
+<button data-view="list" onclick="showView('list')"><i>▤</i>在庫一覧</button>
+<button data-view="shopping" onclick="showView('shopping')"><i>☑</i>買い物</button>
+<button data-view="settings" onclick="showView('settings')"><i>⚙</i>設定</button>
+</div></nav>
+<dialog id="productDialog" style="border:0;border-radius:18px;padding:20px;width:min(92%,480px);box-shadow:0 15px 50px #0003">
+ <form method="dialog" id="productForm">
+  <h2 id="dialogTitle" style="margin:0 0 12px;font-size:19px">商品を追加</h2>
+  <input type="hidden" id="editId">
+  <div class="field"><label>商品名</label><input id="pName" type="text" required placeholder="例：食器用洗剤"></div>
+  <div class="field"><label>カテゴリー</label><select id="pCategory"></select></div>
+  <div class="formgrid">
+   <div class="field"><label>必要個数</label><input id="pRequired" type="number" min="0" step="1" value="2" required></div>
+   <div class="field"><label>最低在庫数</label><input id="pMinimum" type="number" min="0" step="1" value="1" required></div>
+   <div class="field"><label>現在庫</label><input id="pStock" type="number" min="0" step="1" value="0" required></div>
+   <div class="field"><label>単位</label><input id="pUnit" type="text" value="個" required></div>
+  </div>
+  <div class="field"><label>保管場所（任意）</label><input id="pPlace" type="text" placeholder="例：洗面台下"></div>
+  <div class="actions"><button type="button" class="secondary" onclick="closeDialog()">キャンセル</button><button class="primary" type="submit">保存する</button><button type="button" class="dangerbtn hidden" id="deleteBtn" onclick="deleteCurrent()">削除</button></div>
+ </form>
+</dialog>
+<script>
+const CATS=["キッチン","洗面所・浴室","トイレ","リビング","その他"];
+const seed=[
+["キッチン","キッチンペーパー",3,1,1,"ロール",""],["キッチン","ラップ",2,1,1,"本",""],["キッチン","アルミホイル",1,0,1,"本",""],["キッチン","食器用洗剤",2,1,1,"本",""],["キッチン","スポンジ",3,1,2,"個",""],["キッチン","ゴミ袋",2,1,1,"袋",""],["キッチン","食品用保存袋",2,1,1,"箱",""],
+["洗面所・浴室","シャンプー",2,1,1,"本",""],["洗面所・浴室","コンディショナー",2,1,1,"本",""],["洗面所・浴室","ボディソープ",2,1,1,"本",""],["洗面所・浴室","洗濯洗剤",2,1,1,"本",""],["洗面所・浴室","柔軟剤",2,1,1,"本",""],["洗面所・浴室","歯磨き粉",2,1,1,"本",""],["洗面所・浴室","歯ブラシ",3,1,2,"本",""],["洗面所・浴室","浴室用洗剤",1,0,1,"本",""],
+["トイレ","トイレットペーパー",12,4,5,"ロール",""],["トイレ","トイレ用洗剤",2,1,1,"本",""],["トイレ","トイレ用掃除シート",2,1,1,"袋",""],["トイレ","消臭剤",2,1,1,"個",""],
+["リビング","ティッシュペーパー",5,2,2,"箱",""],["リビング","ウェットティッシュ",2,1,1,"個",""],["リビング","フローリングシート",2,1,1,"袋",""],["リビング","ハンドソープ",2,1,1,"本",""],
+["その他","乾電池",8,2,4,"本",""],["その他","マスク",1,0,1,"箱",""],["その他","絆創膏",1,0,1,"箱",""],["その他","除菌スプレー",1,0,1,"本",""]
+];
+let products=[];
+function load(){try{let d=JSON.parse(localStorage.getItem("mystock-v1"));products=Array.isArray(d)?d:makeSeed()}catch(e){products=makeSeed()}save()}
+function makeSeed(){return seed.map((a,i)=>({id:String(i+1),category:a[0],name:a[1],required:a[2],minimum:a[3],stock:a[4],unit:a[5],place:a[6],history:[]}))}
+function save(){localStorage.setItem("mystock-v1",JSON.stringify(products));render()}
+function low(p){return p.stock<=p.minimum}
+function status(p){if(p.stock===0)return ["在庫切れ","zero"];if(low(p))return ["要購入","low"];if(p.stock>=p.required)return ["余裕あり",""];return ["適正在庫",""]}
+let currentFilter="すべて";
+function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===id));render();window.scrollTo(0,0)}
+function render(){
+ const shortages=products.filter(low), ok=products.filter(p=>!low(p)).length;
+ document.getElementById("total").textContent=products.length;document.getElementById("shortage").textContent=shortages.length;document.getElementById("rate").textContent=products.length?Math.round(ok/products.length*100)+"%":"0%";
+ document.getElementById("categories").innerHTML=CATS.map(c=>`<button class="cat" onclick="currentFilter=${JSON.stringify(c)};showView('list')"><b>${c}</b><span>${products.filter(p=>p.category===c).length} 品目 ・ 不足 ${products.filter(p=>p.category===c&&low(p)).length}</span></button>`).join("");
+ document.getElementById("filters").innerHTML=["すべて",...CATS].map(c=>`<button class="chip ${currentFilter===c?'active':''}" onclick="currentFilter=${JSON.stringify(c)};render()">${c}</button>`).join("");
+ const shown=currentFilter==="すべて"?products:products.filter(p=>p.category===currentFilter);
+ document.getElementById("items").innerHTML=shown.length?shown.map(p=>{let s=status(p);return `<article class="item"><div class="itemtop"><div><div class="itemname">${esc(p.name)}</div><div class="sub">${esc(p.category)}${p.place?" ・ "+esc(p.place):""} / 必要 ${p.required}${esc(p.unit)} ・ 最低 ${p.minimum}${esc(p.unit)}</div></div><span class="pill ${s[1]}">${s[0]}</span></div><div class="itembottom"><div class="qty">現在庫<br><strong>${p.stock}</strong> ${esc(p.unit)}</div><div class="controls"><button class="round" aria-label="在庫を減らす" onclick="adjust('${p.id}',-1)" ${p.stock<=0?"disabled":""}>−</button><button class="round" aria-label="在庫を増やす" onclick="adjust('${p.id}',1)">＋</button><button class="secondary" onclick="editProduct('${p.id}')">編集</button></div></div></article>`}).join(""):'<div class="empty">商品がありません。「商品追加」から登録してください。</div>';
+ document.getElementById("buyCount").textContent=shortages.length+" 品目";
+ document.getElementById("homeShopping").innerHTML=shortages.length?shortages.slice(0,5).map(p=>`<div class="shoppingrow"><label>${esc(p.name)}<small>${esc(p.category)}</small></label><b style="color:var(--red);font-size:12px">あと ${Math.max(0,p.required-p.stock)}${esc(p.unit)}</b></div>`).join(""):'<div class="empty">補充が必要な商品はありません。</div>';
+ document.getElementById("shoppingList").innerHTML=shortages.length?shortages.map(p=>`<div class="shoppingrow"><input type="checkbox" aria-label="${esc(p.name)} 購入済み" onchange="purchase('${p.id}',this.checked)"><label>${esc(p.name)}<small>${esc(p.category)} ・ 現在 ${p.stock}${esc(p.unit)}</small></label><b style="font-size:12px;color:var(--red)">＋${Math.max(0,p.required-p.stock)}${esc(p.unit)}</b></div>`).join(""):'<div class="empty">買い物リストは空です。おつかれさまです！</div>';
+ document.getElementById("pCategory").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function adjust(id,n){let p=products.find(x=>x.id===id);if(!p)return;p.stock=Math.max(0,p.stock+n);p.history=p.history||[];p.history.push({date:new Date().toISOString(),type:n>0?"在庫追加":"使用",quantity:Math.abs(n)});save()}
+function openAdd(){document.getElementById("productForm").reset();document.getElementById("editId").value="";document.getElementById("dialogTitle").textContent="商品を追加";document.getElementById("deleteBtn").classList.add("hidden");document.getElementById("productDialog").showModal()}
+function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;document.getElementById("editId").value=id;document.getElementById("pName").value=p.name;document.getElementById("pCategory").value=p.category;document.getElementById("pRequired").value=p.required;document.getElementById("pMinimum").value=p.minimum;document.getElementById("pStock").value=p.stock;document.getElementById("pUnit").value=p.unit;document.getElementById("pPlace").value=p.place||"";document.getElementById("dialogTitle").textContent="商品を編集";document.getElementById("deleteBtn").classList.remove("hidden");document.getElementById("productDialog").showModal()}
+function closeDialog(){document.getElementById("productDialog").close()}
+document.getElementById("productForm").addEventListener("submit",e=>{e.preventDefault();let id=document.getElementById("editId").value;let p={id:id||String(Date.now()),name:document.getElementById("pName").value.trim(),category:document.getElementById("pCategory").value,required:+document.getElementById("pRequired").value,minimum:+document.getElementById("pMinimum").value,stock:+document.getElementById("pStock").value,unit:document.getElementById("pUnit").value.trim()||"個",place:document.getElementById("pPlace").value.trim(),history:id?(products.find(x=>x.id===id)?.history||[]):[]};if(id)products=products.map(x=>x.id===id?p:x);else products.push(p);closeDialog();save()});
+function deleteCurrent(){let id=document.getElementById("editId").value;if(id&&confirm("この商品を削除しますか？")){products=products.filter(x=>x.id!==id);closeDialog();save()}}
+function purchase(id,checked){if(!checked)return;let p=products.find(x=>x.id===id);if(p){p.stock=Math.max(p.stock,p.required);p.history=p.history||[];p.history.push({date:new Date().toISOString(),type:"購入",quantity:p.stock});save()}}
+function copyShopping(){let a=products.filter(low);let t="MY STOCK 買い物リスト\n"+(a.length?a.map(p=>`${p.name}：${Math.max(0,p.required-p.stock)}${p.unit}`).join("\n"):"購入品なし");if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert("買い物リストをコピーしました")).catch(()=>prompt("コピーしてください",t));else prompt("コピーしてください",t)}
+function backup(){let blob=new Blob([JSON.stringify({app:"MY STOCK",version:1,exportedAt:new Date().toISOString(),products},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-stock-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function restore(){let f=document.getElementById("restoreFile").files[0];if(!f){alert("バックアップファイルを選択してください");return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);let arr=Array.isArray(d)?d:d.products;if(!Array.isArray(arr)||!arr.every(p=>p.name&&CATS.includes(p.category)))throw Error();if(confirm("現在のデータを上書きして復元しますか？")){products=arr;save();alert("復元しました")}}catch(e){alert("ファイルを読み込めませんでした。MY STOCKのバックアップを選んでください")}};r.readAsText(f)}
+function resetData(){if(confirm("全ての変更を破棄して初期サンプルに戻しますか？")){products=makeSeed();save();alert("初期状態に戻しました")}}
+load();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error));
+</script>
+</body></html>
