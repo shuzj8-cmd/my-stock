@@ -109,17 +109,14 @@ function low(p){return p.stock<=p.minimum}
 function status(p){if(p.stock===0)return ["在庫切れ","zero"];if(low(p))return ["要購入","low"];if(p.stock>=p.required)return ["余裕あり",""];return ["適正在庫",""]}
 let currentFilter="すべて";
 function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===id));render();window.scrollTo(0,0)}
-// カテゴリー切り替えはイベント委譲で処理し、インラインonclickに依存しない
-document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;currentFilter=b.dataset.filter;render()});
-document.getElementById("categories").addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;currentFilter=b.dataset.category;showView("list")});
-// カテゴリー切り替えはイベント委譲で処理し、インラインonclickに依存しない
- document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;currentFilter=b.dataset.filter;render()});
- document.getElementById("categories").addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;currentFilter=b.dataset.category;showView("list")});
+// カテゴリー選択はボタンから直接呼び出す
+function setFilter(category){currentFilter=category;render()}
+function selectCategory(category){currentFilter=category;showView("list")}
 function render(){
  const shortages=products.filter(low), ok=products.filter(p=>!low(p)).length;
  document.getElementById("total").textContent=products.length;document.getElementById("shortage").textContent=shortages.length;document.getElementById("rate").textContent=products.length?Math.round(ok/products.length*100)+"%":"0%";
- document.getElementById("categories").innerHTML=CATS.map(c=>`<button type="button" class="cat" data-category="${esc(c)}"><b>${c}</b><span>${products.filter(p=>p.category===c).length} 品目 ・ 不足 ${products.filter(p=>p.category===c&&low(p)).length}</span></button>`).join("");
- document.getElementById("filters").innerHTML=["すべて",...CATS].map(c=>`<button type="button" class="chip ${currentFilter===c?'active':''}" data-filter="${esc(c)}">${c}</button>`).join("");
+ document.getElementById("categories").innerHTML=CATS.map(c=>`<button type="button" class="cat" onclick="selectCategory(${JSON.stringify(c)})"><b>${c}</b><span>${products.filter(p=>p.category===c).length} 品目 ・ 不足 ${products.filter(p=>p.category===c&&low(p)).length}</span></button>`).join("");
+ document.getElementById("filters").innerHTML=["すべて",...CATS].map(c=>`<button type="button" class="chip ${currentFilter===c?'active':''}" onclick="setFilter(${JSON.stringify(c)})">${c}</button>`).join("");
  const shown=currentFilter==="すべて"?products:products.filter(p=>p.category===currentFilter);
  document.getElementById("items").innerHTML=shown.length?shown.map(p=>{let s=status(p);return `<article class="item"><div class="itemtop"><div><div class="itemname">${esc(p.name)}</div><div class="sub">${esc(p.category)}${p.place?" ・ "+esc(p.place):""} / 必要 ${p.required}${esc(p.unit)} ・ 最低 ${p.minimum}${esc(p.unit)}</div></div><span class="pill ${s[1]}">${s[0]}</span></div><div class="itembottom"><div class="qty">現在庫<br><strong>${p.stock}</strong> ${esc(p.unit)}</div><div class="controls"><button class="round" aria-label="在庫を減らす" onclick="adjust('${p.id}',-1)" ${p.stock<=0?"disabled":""}>−</button><button class="round" aria-label="在庫を増やす" onclick="adjust('${p.id}',1)">＋</button><button class="secondary" onclick="editProduct('${p.id}')">編集</button></div></div></article>`}).join(""):'<div class="empty">商品がありません。「商品追加」から登録してください。</div>';
  document.getElementById("buyCount").textContent=shortages.length+" 品目";
